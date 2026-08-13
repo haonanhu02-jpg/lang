@@ -1,7 +1,7 @@
 ---
 document_id: RAGFLOW-CAPABILITY-MATRIX
 status: active
-last_updated_at: "2026-08-01"
+last_updated_at: "2026-08-04"
 ragflow_frozen_baseline_commit: "cd846cc9d4e32a19e684c59a1f302601027ef976"
 ---
 
@@ -9,7 +9,7 @@ ragflow_frozen_baseline_commit: "cd846cc9d4e32a19e684c59a1f302601027ef976"
 
 ## 文档导航
 
-[项目总纲](./00-project-master.md) · [RAGFlow 架构](./01-ragflow-architecture.md) · [目标架构](./03-target-architecture.md) · [代码复用策略](./04-code-reuse-strategy.md) · [开发路线图](./05-development-roadmap.md) · [工程标准](./06-engineering-standards.md) · [决策与风险](./07-decisions-and-risks.md) · [领域契约](./08-domain-model-and-contracts.md) · [Agentic RAG](./10-agentic-rag.md)
+[项目总纲](./00-project-master.md) · [RAGFlow 架构](./01-ragflow-architecture.md) · [目标架构](./03-target-architecture.md) · [代码复用策略](./04-code-reuse-strategy.md) · [开发路线图](./05-development-roadmap.md) · [工程标准](./06-engineering-standards.md) · [决策与风险](./07-decisions-and-risks.md) · [领域契约](./08-domain-model-and-contracts.md) · [Agentic RAG](./10-agentic-rag.md) · [重构等价台账](./refactor/capability-parity.md)
 
 ## 1. 使用规则
 
@@ -21,6 +21,7 @@ ragflow_frozen_baseline_commit: "cd846cc9d4e32a19e684c59a1f302601027ef976"
 - 当前状态必须按已验证的阶段事实记录：Phase 00 至 Phase 09 已完成；所有高级能力因缺少真实 Provider 增益证据继续默认关闭。
 - 复用的具体源文件、依赖和改造办法见[代码复用策略](./04-code-reuse-strategy.md)。
 - 已实际核验的类、函数和调用关系集中登记在[源码证据地图](./research/ragflow-source-map.md)；矩阵中的路径不能脱离该冻结 commit 解释。
+- 新一轮 LangChain/LangGraph 重构不修改本表的历史采用结论；当前源码、目标 Module/Graph、保留模式和等价证据以[重构等价台账](./refactor/capability-parity.md)为准。
 
 ## 2. 能力矩阵
 
@@ -87,7 +88,7 @@ ragflow_frozen_baseline_commit: "cd846cc9d4e32a19e684c59a1f302601027ef976"
 ### 3.4 直接复用与暂缓
 
 - 当前没有能力获批“直接复用”；源文件必须先经过[代码复用策略](./04-code-reuse-strategy.md)规定的依赖、许可证和测试审计。
-- 当前没有目标能力标记为“暂缓”。GraphRAG、RAPTOR、多模态 RAG 和时序 RAG 安排在 Phase 09，均默认关闭并要求独立验收。
+- CAP-32 多 Agent 当前明确为暂缓；GraphRAG、RAPTOR、多模态 RAG 和时序 RAG 已有实验实现，但均默认关闭且为 no-go。
 
 ## 4. 维护约束
 
@@ -95,3 +96,4 @@ ragflow_frozen_baseline_commit: "cd846cc9d4e32a19e684c59a1f302601027ef976"
 2. 修改采用分类必须同步更新[代码复用策略](./04-code-reuse-strategy.md)。
 3. 修改阶段必须同步更新[开发路线图](./05-development-roadmap.md)和未生成的对应阶段文档。
 4. 当前状态只有在代码、迁移和验收测试存在后才能改为“已实现”。
+5. 重构迁移状态只在 `docs/refactor/capability-parity.md` 维护；R0 不改写本表的 Phase 00 至 Phase 10 历史状态。

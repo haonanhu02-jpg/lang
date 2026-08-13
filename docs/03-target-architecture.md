@@ -1,7 +1,7 @@
 ---
 document_id: TARGET-ARCHITECTURE
 status: active
-last_updated_at: "2026-08-01"
+last_updated_at: "2026-08-13"
 architecture_status: partially_implemented
 ---
 
@@ -20,6 +20,8 @@ architecture_status: partially_implemented
 - **[决策]** 第一版强制 tenant 隔离并实现 owner/visibility、`AuthorizationContext` 和 `PermissionChecker`。
 - **[规划]** 本文定义逻辑组件、依赖方向、端口、数据所有权和运行链路。
 - **[决策]** ADR-019 冻结首个搜索引擎为 Elasticsearch 8.19、队列为 Redis + ARQ 0.28；Phase 04 不含 RAGFlow 派生代码，后续首次复制前重新审查物理隔离和许可证。
+- **[事实]** Framework Refactor R1 已建立七个 Deep Module Interface、tenant/KnowledgeBase 路由、单 writer 约束、检索 shadow 差异遥测和依赖方向门禁；默认仍使用 legacy Implementation，不改变公开契约或数据库。
+- **[决策]** ADR-027 的最新范围取代本文旧图中的宽泛 LangGraph 描述：`AgentGraph` 必用；`FixedRagGraph`、`IngestionGraph`、`AdvancedBuildGraph` 仅在分支、循环、持久恢复或 HITL 收益成立时采用；`RetrievalGraph` 和 `LifecycleGraph` 取消。
 
 ## 2. 架构原则
 
@@ -36,77 +38,84 @@ architecture_status: partially_implemented
 11. **任务信封自包含安全上下文**：RAGFlow 的 `Task`/`Document` 需要联查 Knowledgebase 才能取得 tenant；目标 `IngestionJob` 必须显式携带 `tenant_id`、`job_id` 和幂等信息，并在 Worker 读取数据库后再次校验。源码依据见[RF-D03、RF-D05](./research/ragflow-source-map.md#22-关系数据模型和-chunk-存储边界)。
 12. **Chunk 是领域实体而非后端文档形状**：RAGFlow 将 Chunk 保存在 DocStore 而非 Peewee 表；目标项目以 `ChunkRecord` 作为统一模型，再由 Search Adapter 映射后端字段。
 
-## 3. 逻辑组件
+## 3. 运行时调用图
 
 ```mermaid
 flowchart TB
-    subgraph Interfaces["接口层"]
-        API["FastAPI"]
-        Stream["SSE/流式响应"]
-        Worker["Ingestion Worker 入口"]
+    subgraph Entrypoints["入口与进程"]
+        API["FastAPI Routes"]
+        Worker["ARQ Worker"]
     end
 
-    subgraph Applications["应用层"]
-        Fixed["FixedRAGService"]
-        AgentApp["AgentRunService"]
-        KBApp["KnowledgeBaseService"]
-        DocLife["DocumentLifecycleService"]
-        IngestApp["IngestionService"]
-        QueryApp["KnowledgeQueryService"]
-        EvalApp["EvaluationService"]
+    subgraph Composition["组合根与迁移控制"]
+        Runtime["Runtime Composition"]
+        Router["Tenant and KnowledgeBase Router"]
+        Telemetry["Shadow Difference Telemetry"]
     end
 
-    subgraph AgentRuntime["Agent 运行层"]
-        Graph["LangGraph"]
-        Tools["LangChain Tools"]
-        CP["Checkpoint"]
+    subgraph DeepModules["自研 Deep Modules"]
+        Model["ModelRuntime"]
+        Compiler["DocumentCompiler"]
+        Lifecycle["LifecycleCoordinator"]
+        Retrieval["AuthorizedRetrieval"]
+        RagChain["EvidenceAwareRagChain"]
+        AgentRuntime["GovernedAgentRuntime"]
+        Advanced["AdvancedKnowledgeBuilder"]
     end
 
-    subgraph KnowledgeCore["知识核心"]
-        Parse["ParserPort"]
-        Chunk["ChunkerPort"]
-        Enrich["EnrichmentPort"]
-        Embed["EmbeddingPort"]
-        Index["SearchIndexPort"]
-        Retrieve["RetrieverPort"]
-        Rerank["RerankerPort"]
-        Cite["CitationPort"]
-        Trace["TraceSink"]
-        Permission["PermissionChecker"]
+    subgraph Graphs["条件式工作流"]
+        AgentGraph["AgentGraph"]
+        FixedGraph["FixedRagGraph"]
+        IngestGraph["IngestionGraph"]
+        AdvancedGraph["AdvancedBuildGraph"]
     end
 
-    subgraph Infra["基础设施适配层"]
-        PG["PostgreSQL/SQLAlchemy"]
-        Obj["MinIO/S3"]
-        Search["Elasticsearch 8.19"]
-        Queue["Redis/ARQ"]
-        Models["LangChain Model Adapters"]
-        RF["RAGFlow Python Adapters"]
-        Obs["Observability Backend"]
+    subgraph Adapters["Ports 与 Adapters"]
+        Postgres["PostgreSQL Adapters"]
+        Search["Elasticsearch Adapter"]
+        ObjectStore["S3 or MinIO Adapter"]
+        Queue["Redis or ARQ Adapter"]
+        LangChain["LangChain Adapters"]
+        Checkpoint["LangGraph Checkpointer"]
     end
 
-    API --> Fixed
-    API --> AgentApp
-    API --> KBApp
-    API --> DocLife
-    Fixed --> QueryApp
-    AgentApp --> Graph
-    Graph --> Tools
-    Graph --> CP
-    Tools --> QueryApp
-    DocLife --> Queue
-    Queue --> Worker
-    Worker --> IngestApp
-    IngestApp --> Parse --> Chunk --> Enrich --> Embed --> Index
-    QueryApp --> Retrieve --> Rerank --> Cite
-    API --> Permission
-    IngestApp --> Permission
-    QueryApp --> Permission
-    QueryApp --> Trace
-    EvalApp --> QueryApp
-    KnowledgeCore --> Infra
-    Applications --> PG
+    API --> Runtime
+    Worker --> Runtime
+    Runtime --> Router
+    Router --> Compiler
+    Router --> Lifecycle
+    Router --> Retrieval
+    Router --> RagChain
+    Router --> AgentRuntime
+    Router --> Advanced
+    Router --> Telemetry
+
+    AgentRuntime --> AgentGraph
+    AgentGraph --> Retrieval
+    AgentGraph --> RagChain
+    FixedGraph --> Retrieval
+    FixedGraph --> RagChain
+    IngestGraph --> Compiler
+    IngestGraph --> Lifecycle
+    AdvancedGraph --> Advanced
+
+    Compiler --> ObjectStore
+    Compiler --> LangChain
+    Lifecycle --> Postgres
+    Lifecycle --> Search
+    Lifecycle --> Queue
+    Retrieval --> Postgres
+    Retrieval --> Search
+    Retrieval --> Model
+    RagChain --> Model
+    Advanced --> Model
+    AgentRuntime --> Checkpoint
+    Model --> LangChain
 ```
+
+R1 只在运行时装配中接入 `AuthorizedRetrieval` 的可替换 Seam。默认路由为 `legacy`；
+`shadow` 仍返回 legacy 结果，candidate 只能通过禁止权威写入的 shadow Adapter 执行。
+`canary/cutover` 只有在后续阶段安装 candidate Implementation 后才允许启用。
 
 ### 3.1 接口层
 
@@ -190,7 +199,33 @@ Agent 不接收搜索引擎原始 hit，不直接修改 Document，不直接持�
 
 SearchIndexPort 和 RetrieverPort 可以由同一搜索后端类实现，但写入和查询接口必须分开测试。
 
-## 4. 依赖方向
+## 4. 源码依赖图
+
+```mermaid
+flowchart TD
+    Entry["api, worker and bootstrap"] --> Runtime["runtime and refactor routing"]
+    Runtime --> Application["knowledge or agent application"]
+    Runtime --> Infrastructure["infrastructure adapters"]
+    Application --> Ports["ports"]
+    Application --> Domain["domain"]
+    Infrastructure --> Ports
+    Infrastructure --> Domain
+    Ports --> Domain
+```
+
+源码依赖只能从外向内：
+
+```text
+entrypoints → runtime/refactor → application → ports/domain
+                         ↘ infrastructure → ports/domain
+```
+
+禁止 `domain → framework/infrastructure/runtime/refactor`。R1 CI 通过
+`scripts/check_architecture_dependencies.py` 强制执行；`agent/ports/checkpoint.py` 暂时
+直接暴露 LangChain/LangGraph 类型，是 R1 登记的唯一历史 Port 例外，在 R7 AgentGraph
+收敛时处理，门禁禁止新增例外。
+
+### 4.1 详细依赖规则
 
 允许：
 

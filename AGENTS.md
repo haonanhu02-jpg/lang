@@ -7,6 +7,7 @@
 3. 检查 Git 状态和当前源码，不能只相信文档。仓库存在 Git 元数据时执行 `git status --short`；不存在时明确记录并直接检查实际文件。
 4. 修改前确认当前任务编号、依赖任务、阶段范围、允许修改的文件和验收标准。没有任务编号时，不得擅自归入其他任务或阶段。
 5. Phase 00 至 Phase 10 及当前本地/自有云 Agent + RAG 后端范围已完成；部署相关工作还必须读取 `reports/phase10/release-report.json` 和 `docs/10-production-runbook.md`。路线图没有 Phase 11，新增范围先写 ADR 和下一轮路线图。
+6. 当前新增范围是 LangChain/LangGraph 完整能力等价重构；必须读取 `docs/refactor/README.md` 和当前 `docs/refactor/phases/rx-*.md`。新任务使用 `FR-Rx-Tyy`，不得覆盖原 `P00-*` 至 `P10-*` 历史记录。
 
 ## 实施规则
 
@@ -18,6 +19,7 @@
 - 不得在没有明确必要性和证据时，重新实现 RAGFlow 已具备且适合复用的复杂能力。
 - 保留用户已有修改，不覆盖无关文件，不提前实施后续阶段。
 - 影响项目架构、范围或关键责任边界的决策，必须先更新 `docs/07-decisions-and-risks.md`。
+- 重构必须以 `docs/refactor/capability-parity.md` 为账本；任何 CAP 没有等价证据、回滚策略或状态保留时不得切换。
 
 ## 任务完成
 

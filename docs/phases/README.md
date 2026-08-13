@@ -2,8 +2,8 @@
 document_id: PHASE-STATUS-INDEX
 document_role: 阶段计划与执行状态入口
 status: active
-last_updated_at: "2026-08-01"
-current_phase: Phase 10 completed; local/self-managed deployment ready
+last_updated_at: "2026-08-13"
+current_phase: Phase 10 archived; framework refactor R0 completed
 ---
 
 # 阶段状态索引
@@ -19,6 +19,7 @@ current_phase: Phase 10 completed; local/self-managed deployment ready
 - 当前项目已完成最小 Agent Runtime、知识领域/Ports/权限/统一查询契约、Phase 04 最小 RAG、Phase 05 Parser/Chunk、Phase 06 在线检索和 Phase 07 文档生命周期；项目 Git 根目录为 `D:/download/ragflow-agent`。
 - Phase 01 至 Phase 10 计划状态为“已确认”且规划内任务执行完成；本地或自有云 Agent + RAG 后端部署运行就绪。
 - 阶段名称、依赖和门禁以[开发路线图](../05-development-roadmap.md)为准。
+- Phase 00 至 Phase 10 已归档；当前新一轮工作不是 Phase 11，入口为[重构路线图](../refactor/README.md)。
 
 ## 阶段状态
 
@@ -48,6 +49,7 @@ current_phase: Phase 10 completed; local/self-managed deployment ready
 - P08-T01 至 P08-T13 已完成；直接 RAG/Tool RAG、规划/有限检索、Evidence、Tool Registry、SQL/API 安全、持久 HITL、长期记忆、预算和 Trace 已通过完整质量门禁；多 Agent 因无量化收益暂缓。
 - Phase 09 和 Phase 10 均已完成规划内任务。高级能力保持 experimental/off；真实 Provider 由用户运行时配置，企业接入、业务效果和长期运营证据属于后续使用或可选扩展。
 - ADR-017 至 ADR-023 分别记录 Phase 02 至 Phase 08 的执行基线；Phase 00 旧一致性审计仍记录当时 42 项基线事实。
+- ADR-027 已批准 `R0` 至 `R10` 等价重构轮次；R0、R1 已完成，R2 尚未开始。
 
 ## 2026-07-30 计划生成一致性检查
 

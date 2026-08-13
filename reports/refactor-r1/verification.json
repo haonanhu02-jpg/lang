@@ -1,0 +1,38 @@
+{
+  "report_id": "framework-refactor-r1-verification",
+  "generated_at": "2026-08-13",
+  "stage": "R1",
+  "status": "completed",
+  "default_implementation": "legacy",
+  "candidate_installed": false,
+  "database_migrations_added": 0,
+  "openapi_paths": 22,
+  "openapi_sha256": "3b8a5db4ae03c889cc87c4c535e3aaaf1bc5801bfec1e437a3ce95219eb2e459",
+  "capabilities": 43,
+  "deep_module_interfaces": 7,
+  "r1_tests": 22,
+  "pytest": {
+    "passed": 337,
+    "skipped": 19,
+    "failed": 0
+  },
+  "mypy_source_files": 420,
+  "checks": {
+    "ruff": "passed",
+    "mypy_strict": "passed",
+    "pytest": "passed",
+    "r0_baseline": "passed",
+    "architecture_dependencies": "passed",
+    "api_bootstrap": "passed",
+    "worker_bootstrap": "passed"
+  },
+  "known_port_framework_exceptions": [
+    "agent/ports/checkpoint.py:langchain_core.runnables",
+    "agent/ports/checkpoint.py:langgraph.checkpoint.base"
+  ],
+  "next_stage": "R2",
+  "notes": [
+    "The 19 skips are unchanged conditional real-backend skips and are not counted as validation.",
+    "CAP migration states remain baseline_frozen because R1 creates seams without replacing capability implementations."
+  ]
+}

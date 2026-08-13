@@ -1,0 +1,298 @@
+{
+  "baseline_id": "framework-refactor-r0",
+  "capabilities": {
+    "count": 43,
+    "first": "CAP-01",
+    "last": "CAP-43",
+    "status_counts": {
+      "deferred": 1,
+      "experimental_off": 6,
+      "implemented": 35,
+      "mixed": 1
+    }
+  },
+  "contracts": {
+    "file_sha256": {
+      "datasets/phase09/v1/manifest.json": "29021d798aac2b69e2e9181ddabad91e0aa1313ba7246cbb7299db68190e43f3",
+      "datasets/phase10/v1/manifest.json": "002d83b25c7a438e21ad3f05edcef8e126c06908dd09ee36c46e3a36cd378cc1",
+      "docs/02-ragflow-capability-matrix.md": "e6d6063574d16623cac7ff01363f9ac94de7b2e132766fd76e16032b03c447b3",
+      "docs/08-domain-model-and-contracts.md": "56bea67cd9fb702538268dde3d7fa9c11a7f12a1fd4b1b6ee312c1530fadd276",
+      "docs/09-document-lifecycle.md": "562bb5c61dac1cd001cc4e7074d6cec1bfe5748fc3d0af245e1201fd3c0bc232",
+      "docs/10-agentic-rag.md": "168bd564f0f6c58660e88446cca00501faf42190419ffe46f894e606c98b645c",
+      "pyproject.toml": "b5ffe96624d69c1faff032f0ab14e8f8c00cf98ae9b61fac22b9468666a852d0",
+      "reports/phase09/advanced-evaluation.json": "99f37bcf78592fe2e9aa02009c51412dc05d88e9aead3df1807f2ffab715a79a",
+      "reports/phase10/evaluation.json": "16391a34c85c973a06e61b86091bcd28dfb15b0d2acccedf9658b2c2587c5eaa",
+      "reports/phase10/release-report.json": "e0d21eebf989109273ecdd8043d2a3040e5261fd6e7116dde365b2f372e12f20",
+      "uv.lock": "8438070cff3fad41ee7cda5d80190b5b33b52858e570e02890c93fbeb1b8406f"
+    },
+    "openapi_path_count": 22,
+    "openapi_sha256": "3b8a5db4ae03c889cc87c4c535e3aaaf1bc5801bfec1e437a3ce95219eb2e459"
+  },
+  "data": {
+    "alembic_heads": [
+      "20260801_0006"
+    ],
+    "datasets": [
+      {
+        "dataset_version": "phase09-v1",
+        "declared_files": {
+          "enrichment.jsonl": "2827590228a3b5b166cd39f6672343802d83ae7a8b7eaed4115ea2d9eacdb0bc",
+          "graphrag.jsonl": "b04943bf608ff369afaafd38a2c82f06c6c58324ff75f7739f71eec5c8f089f8",
+          "multimodal.jsonl": "94194c40e45ddccbac25362ac3c89dbf7e62249576e447e51175c28c6006de78",
+          "raptor.jsonl": "764c477bff1b88d9c99d6d7e50051851b72de4d1e7dd5877d4b5acdf36d5a6c2",
+          "temporal.jsonl": "352f7852e2f08f00a0ef760d386918ced3de35f242e3753d736fcb76997e8d4a"
+        },
+        "manifest": "datasets/phase09/v1/manifest.json",
+        "manifest_sha256": "29021d798aac2b69e2e9181ddabad91e0aa1313ba7246cbb7299db68190e43f3"
+      },
+      {
+        "dataset_version": "phase10-v1",
+        "declared_files": {
+          "advanced.jsonl": "27c0fae4f4be686a67cc2f75fb2cdda30e082152599468a8783bc9bdd26adb00",
+          "agent.jsonl": "3395f856962c7d10ca9473427fb711d5cf6c31bb008b68ae95463f83bb85845d",
+          "answers.jsonl": "afdec6847820222c01435e07e9e9c122975341a3993e2f44266ecd75a2cba957",
+          "retrieval.jsonl": "58a52ac3ce381c0de4c51536f75da1e819e783049cccbc16fca4c62507160fc9",
+          "security.jsonl": "bc4af7c7adf08560e1a138da3a32bd9101f93827ba4717e58e6f84fe79c28feb"
+        },
+        "manifest": "datasets/phase10/v1/manifest.json",
+        "manifest_sha256": "002d83b25c7a438e21ad3f05edcef8e126c06908dd09ee36c46e3a36cd378cc1"
+      }
+    ]
+  },
+  "historical_machine_evidence": {
+    "phase09": {
+      "capabilities": [
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "keywords",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "questions",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "summaries",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "toc",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "parent_child",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "multimodal",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "graphrag",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "raptor",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        },
+        {
+          "active_runtime_ms": 0.0,
+          "capability": "temporal",
+          "dataset_version": "phase09-v1",
+          "decision": "no-go",
+          "generated_tokens": 0,
+          "provider_calls": 0,
+          "quality_score": 1.0,
+          "reason": "deterministic protocol validation only; keep default-off until real-provider gain",
+          "sample_count": 1,
+          "security_violations": 0
+        }
+      ],
+      "dataset_version": "phase09-v1",
+      "overall_security_violations": 0,
+      "phase": "09",
+      "production_model_validated": false,
+      "schema_version": 1,
+      "test_mode": "deterministic_fake"
+    },
+    "phase10_evaluation": {
+      "dataset_version": "phase10-v1",
+      "metrics": {
+        "answer_correctness": 1.0,
+        "answer_faithfulness": 1.0,
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "critical_security_violations": 0,
+        "cross_tenant_violations": 0,
+        "internal_error_rate": 0.0,
+        "mrr": 1.0,
+        "ndcg_at_2": 1.0,
+        "recovery_failures": 0,
+        "retrieval_precision_at_2": 0.5,
+        "retrieval_recall_at_10": 1.0
+      },
+      "monthly_slo_proven": false,
+      "phase": "10",
+      "real_provider_validation": {
+        "asr": false,
+        "bge_m3": false,
+        "bge_reranker": false,
+        "deepseek": false,
+        "vision": false
+      },
+      "release_gate": {
+        "failures": [],
+        "passed": true
+      },
+      "schema_version": 1,
+      "test_mode": "deterministic_fake_and_isolated_local"
+    },
+    "phase10_release": {
+      "artifacts": {
+        "application_image": "ragflow-agent:production-candidate@scope-correction-working-tree",
+        "configuration_version": "production-candidate-v1",
+        "database_revision": "20260801_0006",
+        "index_version": "phase09-v1"
+      },
+      "completion_status": "completed",
+      "decision_model_blockers": [],
+      "intentional_scope_choices": [
+        "project_top_level_license_absent"
+      ],
+      "local_or_self_managed_gates": {
+        "isolated_recovery": true,
+        "quality": true,
+        "security": true
+      },
+      "optional_future_extensions": [
+        "enterprise_system_integrations",
+        "enterprise_sso_or_external_idp",
+        "representative_business_effect_evaluation",
+        "sustained_monthly_slo_evidence",
+        "formal_operations_and_release_organization",
+        "authenticated_docker_scout_scan",
+        "private_image_registry",
+        "kubernetes",
+        "linux_arm64_validation",
+        "ui_admin_console"
+      ],
+      "phase": "10",
+      "production_exit": "local_or_self_managed_ready",
+      "roles": {
+        "ops_oncall": "ops_oncall",
+        "release_owner": "release_owner",
+        "security_approver": "security_approver"
+      },
+      "runtime_requirements": [
+        "user_supplied_chat_model_configuration",
+        "user_supplied_embedding_model_configuration",
+        "user_supplied_reranker_configuration_when_enabled",
+        "operator_supplied_infrastructure_secrets"
+      ],
+      "schema_version": 2,
+      "scope": {
+        "agent_rag_backend_source": "completed",
+        "local_or_self_managed_deployment": "ready",
+        "provider_runtime_configuration": "operator_supplied",
+        "ui_admin_console": "deferred_not_required"
+      }
+    }
+  },
+  "preserved_limitations": [
+    "CAP-32 multi-agent remains deferred",
+    "advanced capabilities remain experimental/off/no-go",
+    "real DeepSeek/BGE-M3/BGE-Reranker/Vision/ASR quality is unverified",
+    "enterprise IdP, complex RBAC, representative business quality, and monthly SLO are not proven"
+  ],
+  "runtime": {
+    "packages": {
+      "langchain": "1.3.14",
+      "langchain-core": "1.5.2",
+      "langchain-openai": "1.4.1",
+      "langgraph": "1.2.10",
+      "langgraph-checkpoint-postgres": "3.1.0"
+    },
+    "python": "3.13.5"
+  },
+  "schema_version": 1,
+  "source": {
+    "branch": "main",
+    "commit": "ce74c58e664275ff239bcbb8c841771bc4649557"
+  },
+  "tests": {
+    "suite_file_counts": {
+      "contract": 11,
+      "e2e": 9,
+      "evaluation": 8,
+      "fault": 5,
+      "golden": 2,
+      "integration": 29,
+      "performance": 2,
+      "unit": 43
+    },
+    "test_file_count": 109
+  }
+}

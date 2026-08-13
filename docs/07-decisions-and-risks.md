@@ -1,7 +1,7 @@
 ---
 document_id: DECISIONS-AND-RISKS
 status: active
-last_updated_at: "2026-08-01"
+last_updated_at: "2026-08-13"
 adr_mode: registry
 ---
 
@@ -743,6 +743,64 @@ LangChain + LangGraph Agent + RAG 后端，而不是交付企业托管服务。�
 受影响 Unit/Integration/E2E、Ruff、mypy、包构建、Compose config、治理扫描和机器 release
 report 必须通过；顶层 `LICENSE` 不存在且 Docker/包元数据不声明项目许可证。
 
+### ADR-027：LangChain/LangGraph 完整能力等价重构
+
+- **Status**：Accepted；R0-R1 completed，R2 not started
+- **Date**：2026-08-04
+- **Amended**：2026-08-09；取消强制 RetrievalGraph/LifecycleGraph，并将其他非 Agent Graph 改为条件式采用
+- **Scope**：Phase 00 至 Phase 10 完成后的框架重构、能力等价、工作流运行时和切换门禁
+- **Adjusts**：ADR-002 的 LangGraph 使用范围和目标架构“只用于 Agent”的限制；不撤销 ADR-018 至 ADR-026 的领域、安全、生命周期和完成事实
+
+**Context**
+
+用户要求完整保留当前 CAP-01 至 CAP-43 的实际能力和状态，同时从 LangChain 与
+LangGraph 的能力出发重新组织项目。现有实现只在 Agent 运行层使用 LangGraph，知识
+摄取和检索主要由应用代码手工编排。直接把领域实体、跨存储一致性或权限交给框架会
+丢失业务语义；完全拒绝在知识工作流使用 LangGraph 又无法获得统一恢复、分支和执行
+可观测性。
+
+**Decision**
+
+1. 建立独立的 `R0` 至 `R10` 重构轮次，不创建 Phase 11，不改写原 Phase 00 至
+   Phase 10 的历史任务和验收事实。
+2. LangChain 负责 Model、Embedding、Prompt、Structured Output、Loader、Splitter、
+   Retriever、Tool 和 Runnable Adapter；LangChain 类型不进入知识领域实体。
+3. LangGraph 必须用于 AgentGraph；FixedRagGraph、IngestionGraph 和
+   AdvancedBuildGraph 只有在存在分支、循环、阶段持久化、人机中断或恢复价值时才建立。
+   Retrieval 保持确定性 Deep Module，Lifecycle 保持 PostgreSQL 权威状态机和应用
+   Module；禁止创建 RetrievalGraph、LifecycleGraph 或把纯顺序代码包装成浅 node。
+4. PostgreSQL 继续是 Document、活动版本、LifecycleOperation、Outbox、Approval 和
+   业务状态的权威来源。LangGraph Checkpoint 只保存执行游标和最小 State，不能替代
+   UoW、CAS、Outbox、fencing、幂等或对账。
+5. 自研能力收敛到 `ModelRuntime`、`DocumentCompiler`、`AuthorizedRetrieval`、
+   `EvidenceAwareRagChain`、`LifecycleCoordinator`、`GovernedAgentRuntime` 和
+   `AdvancedKnowledgeBuilder` 等 Deep Module；Interface 是调用者和测试的共同 Seam。
+6. `docs/refactor/capability-parity.md` 是 CAP-01 至 CAP-43 的迁移账本。任何能力没有
+   当前证据、目标归属、等价测试、feature flag、切换和回滚策略时不得接管。
+7. CAP-32 继续 deferred；高级能力继续 experimental/off/no-go；真实 Provider、企业
+   IdP、复杂 RBAC、真实业务效果和长期 SLO 的未验证状态保持。
+
+**Consequences**
+
+- `docs/03-target-architecture.md` 的 LangGraph 范围将在 R1 入口按 R0 基线更新；R0 只
+  建立决策、路线图、台账、契约快照和验证工具，不修改业务 Implementation。
+- R1 必须分别绘制运行时调用关系和源码依赖方向，统一为入口/Runtime/Graph 调用 Deep
+  Module，Adapter 实现由应用层或领域层定义的 Port，禁止用一组箭头同时表达两种关系。
+- 读取路径可影子双跑，但只产生一份用户结果和权威业务 Trace；同一 KnowledgeBase
+  的写入路径禁止新旧双写。
+- 高级派生物必须与基础 Chunk 共享 document version、构建 manifest、激活和退休语义；
+  未接入在线消费的实验能力保持关闭，不创建旁路完成声明。
+- Graph State 必须版本化，只保存 ID、manifest 引用、阶段和小型结果；原文件、完整
+  ParsedDocument/Chunk、Embedding、密钥和敏感 Tool 输出不得进入 Checkpoint。
+- 重构通过 Depth 和 Locality 衡量：删除旧 Implementation 后，复杂度不能重新散落到
+  HTTP 入口、Graph node 或多个调用者。
+
+**Verification**
+
+R0 必须冻结 OpenAPI、领域和数据契约，建立连续 CAP-01 至 CAP-43 台账，重跑 Ruff、
+strict mypy、pytest、数据集、确定性评测、治理和 bootstrap。后续每阶段必须经过影子、
+canary、故障注入和回滚门禁，R10 全部签收后才能声明等价重构完成。
+
 ## 3. 开放与已解决的待决策事项
 
 ### O-001：项目正式名称和 Python 包名
@@ -910,6 +968,9 @@ report 必须通过；顶层 `LICENSE` 不存在且 Docker/包元数据不声明
 | R-041 | 项目顶层许可证策略与所有者意图漂移 | 低 | 中 | 自动工具重新创建 LICENSE 或把缺少 LICENSE 误报为缺陷 | ADR-026 明确有意不设置；治理扫描只保留第三方/数据/模型许可证 | 发布治理 | Resolved |
 | R-042 | 真实负载容量、耐久、费用与月度 SLO 未由代表性使用证明 | 高 | 高 | 合成短测通过但实际峰值、积压或费用超限 | 用户上线后执行阶梯/耐久测试和持续监控；不作为当前代码完成阻断 | 运行期 | Monitoring |
 | R-043 | 真实规模备份恢复、索引重建和回滚尚未演练 | 中 | 严重 | 实际恢复超 RTO、权限/Citation 漂移或迁移无法回退 | 当前隔离恢复门禁保留；实际部署后按规模演练 | 运行期 | Monitoring |
+| R-044 | 框架迁移改变公开契约、稳定 ID、Citation 或 Trace 语义 | 中 | 严重 | 影子结果、OpenAPI 或黄金输出出现未批准差异 | ADR-027；R0 快照；CAP 台账；逐能力 parity 和 tenant canary | R0-R10 | Monitoring |
+| R-045 | LangGraph Checkpoint 被误当作业务事务导致生命周期状态分叉 | 中 | 严重 | Graph 成功但 PostgreSQL 未激活，或恢复绕过 CAS/Outbox | 业务表继续权威；Checkpoint 只存执行游标；故障注入和 reconciliation | R4/R5/R7 | Monitoring |
+| R-046 | Graph node 重放造成重复索引、重复 Tool 副作用或重复发布 | 中 | 严重 | resume/retry 后外部系统出现重复写入 | node 幂等键、fencing、候选发布、Tool 结果查询和重复恢复测试 | R4/R5/R7/R8 | Monitoring |
 
 ## 5. 风险处理规则
 
@@ -921,12 +982,13 @@ report 必须通过；顶层 `LICENSE` 不存在且 Docker/包元数据不声明
 
 ## 6. 当前决策摘要
 
-- Accepted：ADR-001 至 ADR-005、ADR-007 至 ADR-025。
+- Accepted：ADR-001 至 ADR-005、ADR-007 至 ADR-027。
 - Resolved：O-001 → ADR-016；O-002/O-006 → ADR-019；O-007 → ADR-019/020/021；O-003 → ADR-011；O-004（Phase 04–07 不抽取）→ ADR-019/020/021/022；O-005 → ADR-012；O-008 → ADR-021；O-012 → ADR-016。
 - Resolved：O-009/O-011 → ADR-024；O-010 → ADR-025（UI 继续为范围外 Deferred）。
 - Rejected：RAGFlow 运行时依赖、Go 复现、RAGFlow Canvas 作为 Agent 核心。
 - Superseded：ADR-006 → ADR-014。
 - 当前没有通过待决策事项擅自形成的实现。
+- ADR-027 下的 Framework Refactor R0、R1 已完成，R2 尚未开始；原 Phase 00 至 Phase 10 保持完成并归档。
 
 ## 7. Phase 00 出口审查记录
 

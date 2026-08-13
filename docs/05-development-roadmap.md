@@ -2,8 +2,8 @@
 document_id: DEVELOPMENT-ROADMAP
 document_role: 项目总体阶段、依赖、入口和出口事实源
 status: active
-document_version: "1.0.0"
-last_updated_at: "2026-08-01"
+document_version: "1.1.0"
+last_updated_at: "2026-08-13"
 current_phase: Phase 00-10 and local/self-managed backend scope completed
 roadmap_range: Phase 00-10
 ---
@@ -18,8 +18,8 @@ roadmap_range: Phase 00-10
 
 ### 0.1 已确认事实
 
-- **[事实]** 目标项目根目录为 `D:/download/ragflow-agent`。
-- **[事实]** 目标项目是 Git 仓库，默认分支为 `main`，`origin` 实际配置为 `https://github.com/haonanhu02-jpg/ragflow-agent.git`；P01-T01 开始前 `HEAD` 与 `origin/main` 均为 Phase 00 基线 commit `5c015405e4c25346999cbb21736c61a87d5f8cbe`。
+- **[事实]** 当前项目根目录为 `D:/download/lang/ragflow-agent`。
+- **[事实]** 目标项目是 Git 仓库，默认分支为 `main`；P01-T01 开始前 `HEAD` 与当时的旧 `origin/main` 均为 Phase 00 基线 commit `5c015405e4c25346999cbb21736c61a87d5f8cbe`。当前用户指定发布仓库为 `https://github.com/haonanhu02-jpg/lang`。
 - **[事实]** 当前已有可安装包、类型化配置、日志/Trace、LangGraph Agent Runtime、知识领域/Ports/权限/统一查询契约、知识业务迁移、FastAPI 知识 API、Redis/ARQ Ingestion Worker、S3/MinIO、Elasticsearch 全文/向量/最小混合检索和固定 RAG 闭环。Phase 00 原始文件快照见 [`docs/research/project-baseline.md`](./research/project-baseline.md)。
 - **[决策]** RAGFlow 冻结事实基线为 `cd846cc9d4e32a19e684c59a1f302601027ef976`，长期源码结论必须固定到该 commit。
 - **[事实]** 本地 RAGFlow 快照位于 `D:/ragflow/ragflow-main`，没有 `.git`；其 `pyproject.toml` 标识版本 `0.26.4`、Python `>=3.13,<3.14`，不能据此证明本地快照 commit。
@@ -717,3 +717,17 @@ P00-T10/P00-T12 已按本路线图处理此前发现的旧阶段编号：
 4. 只有代码、迁移、测试和验收证据齐全时，执行状态才能改为“已完成”。
 5. RAGFlow 远程 `main` 观察值变化只更新滚动基线记录；冻结基线变化必须 ADR。
 6. Phase 01 至 Phase 10 详细计划虽已生成，但每阶段未按上一阶段实际结果复审确认前不得执行。
+
+## 17. LangChain/LangGraph 等价重构轮次
+
+Phase 00 至 Phase 10 保持完成并归档；新工作不是 Phase 11。ADR-027 接受一轮独立的
+`R0` 至 `R10` 完整能力等价重构，入口为：
+
+- [`docs/refactor/README.md`](./refactor/README.md)
+- [`docs/refactor/roadmap.md`](./refactor/roadmap.md)
+- [`docs/refactor/capability-parity.md`](./refactor/capability-parity.md)
+- [`docs/refactor/phases/r0-capability-baseline.md`](./refactor/phases/r0-capability-baseline.md)
+
+R0 已于 2026-08-04 完成，R1 已于 2026-08-13 完成。R2 至 R10 均未开始，必须分别通过上一阶段的等价门禁后
+才可执行；下一步仅允许开展 R1 入口复审。不能用本节改变旧阶段的完成事实，也不能
+把 experimental/off、deferred 或真实 Provider 未验证状态自动提升。

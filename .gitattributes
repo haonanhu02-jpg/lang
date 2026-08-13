@@ -1,0 +1,6 @@
+* text=auto
+
+# Versioned evaluation data is content-addressed by SHA-256.  Keep its bytes
+# stable on every platform so Windows checkouts do not invalidate manifests.
+datasets/**/*.json text eol=lf
+datasets/**/*.jsonl text eol=lf

@@ -13,6 +13,7 @@ __pycache__/
 # Quality-tool caches and reports
 .coverage
 .mypy_cache/
+.mypy_cache_r1*/
 .pytest_cache/
 .ruff_cache/
 htmlcov/

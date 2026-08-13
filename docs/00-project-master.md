@@ -2,12 +2,12 @@
 document_id: PROJECT-MASTER
 document_role: Codex 项目首要入口与范围事实源
 status: active
-document_version: "1.3.0"
+document_version: "1.5.0"
 created_at: "2026-07-27"
-last_updated_at: "2026-08-01"
-project_root: "D:/download/ragflow-agent"
-project_code_status: phase_10_production_candidate_completed_release_blocked
-project_repository: "https://github.com/haonanhu02-jpg/ragflow-agent"
+last_updated_at: "2026-08-13"
+project_root: "D:/download/lang/ragflow-agent"
+project_code_status: phase_10_completed_framework_refactor_r0_r1_completed
+project_repository: "https://github.com/haonanhu02-jpg/lang"
 project_default_branch: main
 project_phase_00_baseline_commit: "5c015405e4c25346999cbb21736c61a87d5f8cbe"
 ragflow_repository: "https://github.com/infiniflow/ragflow"
@@ -61,7 +61,7 @@ ragflow_tracking_last_observed_at: "2026-07-30"
 
 ### 1.1 背景
 
-- **[事实]** 项目根目录是 `D:/download/ragflow-agent`。
+- **[事实]** 当前项目根目录是 `D:/download/lang/ragflow-agent`。
 - **[决策]** 项目名和发行包名为 `ragflow-agent`，import package 为 `ragflow_agent`，计划源码根目录为 `src/ragflow_agent`。
 - **[事实]** 本项目不是对 RAGFlow 仓库的二次部署，而是一个独立运行的 Agent + RAG 项目。
 - **[事实]** 初期展示数据可以使用轨道交通智能运维场景，包括运维手册、告警日志、历史工单、故障案例、设备图片和其他多模态资料。
@@ -112,7 +112,7 @@ ragflow_tracking_last_observed_at: "2026-07-30"
 ### 3.1 当前项目状态
 
 - **[事实]** Phase 00 最初在 `D:/download/myself` 建立文档基线；该原始目录状态属于历史快照，详见 [`docs/research/project-baseline.md`](./research/project-baseline.md)。
-- **[事实]** 当前项目已迁移并初始化在 `D:/download/ragflow-agent`，默认分支为 `main`，远程 `origin` 实际配置为 `https://github.com/haonanhu02-jpg/ragflow-agent.git`。
+- **[事实]** 当前项目位于 `D:/download/lang/ragflow-agent`，默认分支为 `main`；用户指定的发布仓库为 `https://github.com/haonanhu02-jpg/lang`，旧仓库只保留为历史远程。
 - **[事实]** P01-T01 开始前，`main` 与 `origin/main` 均指向 Phase 00 基线 commit `5c015405e4c25346999cbb21736c61a87d5f8cbe`，工作树干净。
 - **[事实]** 当前项目已有 Git 元数据、`AGENTS.md`、总体/阶段文档、可安装 `src/ragflow_agent` 包、类型化配置、日志/Trace、基础设施端口、SQLAlchemy/Alembic 空基线、FastAPI 与 Worker 进程入口、LangGraph Agent Runtime、测试、GitHub Actions 和 Docker 开发拓扑。
 - **[事实]** Phase 01 使用 Python 3.13 和 `uv` 建立项目 `.venv` 与可复现 `uv.lock`，配置 pytest、ruff、strict mypy、导入边界和密钥卫生门禁；`.venv` 是本地忽略产物。
@@ -684,6 +684,7 @@ Phase 00 至 Phase 10 的规划内任务已完成，项目达到本地或自有�
 - **[事实]** Phase 07 的 `P07-T01` 至 `P07-T11` 已全部执行并通过隔离四后端、故障注入、迁移和质量门禁。
 - **[事实]** Phase 08 的 `P08-T01` 至 `P08-T13` 已全部执行并通过阶段验收；确定性评测 28/28，隔离四后端完整测试 286 项通过，单 Agent 方案保留，多 Agent 暂缓。
 - **[事实]** Phase 09 的 `P09-T01` 至 `P09-T12` 与 Phase 10 的 `P10-T01` 至 `P10-T13` 已执行并形成阶段记录；当前没有 Phase 11。
+- **[事实]** ADR-027 已启动独立的 Framework Refactor R0–R10；R0“能力与契约基线”和 R1“Deep Module Seam 与迁移骨架”已完成，R2 尚未开始，原 Phase 00–10 的完成事实与公开能力不因重构轮次重开。
 
 ### 15.2 已完成
 
@@ -736,7 +737,9 @@ Phase 00 至 Phase 10 的规划内任务已完成，项目达到本地或自有�
 
 ### 15.3 下一步
 
-路线图没有 Phase 11。以下是用户实际运行或未来可选扩展，不是当前项目完成阻断项：
+路线图没有 Phase 11。当前下一轮工作由 [`docs/refactor/roadmap.md`](./refactor/roadmap.md) 独立编号为 R0–R10：R0 已冻结 43 项能力、公开契约和验证证据；R1 已建立 Deep Module Seam、tenant/KnowledgeBase 路由、单 writer、shadow 差异和依赖门禁；下一步只能复审 R2 入口，不能把 R2 或后续阶段写成已实现。
+
+以下是用户实际运行或未来可选扩展，不是当前项目完成阻断项：
 
 1. 用户在运行环境配置自己的 Chat、Embedding，以及启用时的 Reranker，不向仓库提交密钥。
 2. 需要真实业务效果时，在授权隔离环境使用脱敏数据校准模型与阈值。
@@ -772,6 +775,12 @@ Phase 00 至 Phase 10 的规划内任务已完成，项目达到本地或自有�
 | D-019 | Phase 04 使用 Elasticsearch 8.19、Redis + ARQ 0.28、DeepSeek OpenAI-compatible、BGE-M3 1024 维、PostgreSQL、S3/MinIO；CI 使用 Fake Provider；本阶段不复制、抽取或改写 RAGFlow 源码 |
 | D-020 | Phase 05 使用独立 Parser/Chunk 实现、外部 Tesseract CPU OCR、生成式二进制样本、schema v2 与资源 Profile；继续零 RAGFlow 源码复制 |
 | D-021 | Phase 06 使用有限安全降级、RRF `k=60` → 内部 RerankerPort、内容最小化 PostgreSQL Retrieval Trace、30 天 TTL/角色读取；继续零 RAGFlow 源码复制 |
+| D-022 | Phase 07 以 PostgreSQL 为业务权威状态，使用不可变文档版本、候选索引、事务 Outbox、幂等步骤、CAS/fencing、补偿与对账保持跨存储一致性 |
+| D-023 | Phase 08 固定直接/Tool RAG、默认拒绝 Tool Registry、受控 SQL/API、八态 HITL、显式同意记忆、服务端 Evidence 与多维预算 |
+| D-024 | Phase 09 的九类高级能力均为默认关闭的实验性实现；不引入 Neo4j 或专用时序库，多模态首批范围为图片、图表和音频 |
+| D-025 | Phase 10 冻结生产候选的评测、观测、安全、部署、恢复与发布技术基线；最终完成边界由 D-026 校正 |
+| D-026 | 当前完成范围是本地或自有云 Agent + RAG 后端；模型由用户在运行时配置；企业接入、长期运营证据、UI 和顶层 LICENSE 不阻止源码范围完成 |
+| D-027 | 在完整保留 43 项能力和外部契约的前提下，以 LangChain 实现标准模型/检索/Tool 抽象；AgentGraph 必须使用 LangGraph，Fixed RAG、Ingestion 和高级构建仅在有分支、循环、持久化或恢复价值时使用 Graph，Retrieval 与 Lifecycle 保持自研 Deep Module |
 
 ### 16.2 已解决的原待确认问题
 
@@ -1001,3 +1010,6 @@ Phase 00 至 Phase 10 的规划内任务已完成，项目达到本地或自有�
 | 2026-08-01 | 1.2.0 | 完成 Phase 09：九类默认关闭高级能力、版本化派生物、GraphRAG/RAPTOR、多模态和事件/数值时序、独立 no-go 评测及兼容/生命周期门禁；进入 Phase 10 执行 |
 | 2026-08-01 | 1.3.0 | 完成 Phase 10 规划内代码与生产候选：评测/门禁、观测、安全、Docker、恢复/演练和 release report |
 | 2026-08-01 | 1.3.1 | 依据 ADR-026 校正完成范围：本地或自有云 Agent + RAG 后端完成；模型为用户运行时配置；Scout、ARM64、企业接入、长期 SLO、UI 和顶层 LICENSE 不再作为完成阻断项 |
+| 2026-08-04 | 1.4.0 | 接受 ADR-027 并完成 Framework Refactor R0；冻结 CAP01–CAP43 能力账本、公开契约、OpenAPI、数据集和验证证据，原 Phase 00–10 保持完成归档 |
+| 2026-08-12 | 1.4.1 | 同步 ADR-027 的 2026-08-09 修订；增加最新版目标架构与 R0–R10 完整实施方案，明确取消 RetrievalGraph/LifecycleGraph |
+| 2026-08-13 | 1.5.0 | 完成 Framework Refactor R1：七个 Deep Module Interface、tenant/KnowledgeBase 路由、单 writer、shadow 差异、依赖门禁和最新调用/依赖图；下一步为 R2 |

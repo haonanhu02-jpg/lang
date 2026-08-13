@@ -151,6 +151,29 @@ class RetrievalTraceSettings(FrozenSettingsModel):
         return self
 
 
+class RefactorRouteRuleSettings(FrozenSettingsModel):
+    """One tenant or knowledge-base implementation routing rule."""
+
+    tenant_id: str = Field(min_length=1)
+    knowledge_base_id: str | None = Field(default=None, min_length=1)
+    mode: Literal["legacy", "shadow", "canary", "cutover"]
+
+    @field_validator("tenant_id", "knowledge_base_id", mode="before")
+    @classmethod
+    def routing_scope_is_trimmed(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+
+class RefactorSettings(FrozenSettingsModel):
+    """R1 migration routing; defaults preserve the current implementation."""
+
+    default_mode: Literal["legacy", "shadow", "canary", "cutover"] = "legacy"
+    routes: tuple[RefactorRouteRuleSettings, ...] = ()
+    shadow_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
+
+
 class LifecycleSettings(FrozenSettingsModel):
     """Bounded Phase 07 version, retry, retention, and batch policy."""
 
@@ -346,6 +369,7 @@ class AppSettings(BaseSettings):
     ingestion: IngestionSettings = Field(default_factory=IngestionSettings)
     retrieval: RetrievalSettings = Field(default_factory=RetrievalSettings)
     retrieval_trace: RetrievalTraceSettings = Field(default_factory=RetrievalTraceSettings)
+    refactor: RefactorSettings = Field(default_factory=RefactorSettings)
     lifecycle: LifecycleSettings = Field(default_factory=LifecycleSettings)
     agentic_rag: AgenticRagSettings = Field(default_factory=AgenticRagSettings)
     advanced_rag: AdvancedRagSettings = Field(default_factory=AdvancedRagSettings)

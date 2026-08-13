@@ -60,6 +60,13 @@ from ragflow_agent.knowledge.infrastructure.parsers import build_default_binary_
 from ragflow_agent.knowledge.infrastructure.queue import ArqIngestionQueue
 from ragflow_agent.knowledge.infrastructure.search import ElasticsearchSearchAdapter
 from ragflow_agent.knowledge.infrastructure.trace import LoggingKnowledgeTrace
+from ragflow_agent.refactor.retrieval import RoutedAuthorizedRetrieval
+from ragflow_agent.refactor.routing import (
+    ImplementationRouter,
+    MigrationMode,
+    RouteRule,
+)
+from ragflow_agent.refactor.telemetry import LoggingMigrationTelemetry
 from ragflow_agent.shared.ports.identity import Uuid4Generator
 from ragflow_agent.shared.ports.time import SystemClock
 from ragflow_agent.worker.outbox import LifecycleOutboxDispatcher
@@ -90,6 +97,7 @@ class MinimumRagRuntime:
     lifecycle_batches: LifecycleBatchService
     lifecycle_outbox: LifecycleOutboxDispatcher
     lifecycle_control: LifecycleControlService
+    implementation_router: ImplementationRouter
 
     async def open(self, *, open_queue: bool = True) -> None:
         await self.storage.ensure_bucket()
@@ -115,6 +123,17 @@ def build_minimum_rag_runtime(settings: AppSettings) -> MinimumRagRuntime:
     id_generator = Uuid4Generator()
     clock = SystemClock()
     trace = LoggingKnowledgeTrace()
+    implementation_router = ImplementationRouter(
+        default_mode=MigrationMode(settings.refactor.default_mode),
+        rules=tuple(
+            RouteRule(
+                tenant_id=rule.tenant_id,
+                knowledge_base_id=rule.knowledge_base_id,
+                mode=MigrationMode(rule.mode),
+            )
+            for rule in settings.refactor.routes
+        ),
+    )
     storage = S3ObjectStorage(settings.object_store)
     queue = ArqIngestionQueue(settings.queue)
     embedding = build_embedding_adapter(settings.models)
@@ -210,10 +229,16 @@ def build_minimum_rag_runtime(settings: AppSettings) -> MinimumRagRuntime:
             ),
         ),
     )
+    authorized_retrieval = RoutedAuthorizedRetrieval(
+        router=implementation_router,
+        legacy=online_retriever,
+        telemetry=LoggingMigrationTelemetry(),
+        shadow_timeout_seconds=settings.refactor.shadow_timeout_seconds,
+    )
     query_service = KnowledgeQueryService(
         unit_of_work_factory=unit_of_work_factory,
         permission_checker=permission_checker,
-        retriever=online_retriever,
+        retriever=authorized_retrieval,
     )
     upload_service = UploadService(
         knowledge_service=knowledge_service,
@@ -327,4 +352,5 @@ def build_minimum_rag_runtime(settings: AppSettings) -> MinimumRagRuntime:
         lifecycle_batches=lifecycle_batches,
         lifecycle_outbox=lifecycle_outbox,
         lifecycle_control=lifecycle_control,
+        implementation_router=implementation_router,
     )
